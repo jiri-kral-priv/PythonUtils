@@ -7,8 +7,9 @@ contains a specified text.
 
 `hledani_odkazu.py` starts at a configured URL, follows links on the same host,
 and searches each fetched HTML page for a case-insensitive match. It ignores
-non-HTML responses and prints matching page URLs as it runs, followed by a
-summary.
+non-HTML responses, prints crawl progress and matching page URLs to the console,
+and writes the results (starting with the URL and search text) to a UTF-8 file
+named `nalezeno.txt`.
 
 The crawl continues through all discovered same-host links; there is no page
 limit or crawl delay. Use it only on websites you are authorized to crawl.
@@ -38,6 +39,18 @@ Then run:
 
 ```shell
 python hledani_odkazu.py
+```
+
+By default, occurrences of the search text inside multimedia file paths or names
+(images, video, audio) are ignored, and each matching page prints snippets with
+80 characters of context for the first 3 matches followed by the match count.
+You can control both options via the CLI:
+
+```shell
+python hledani_odkazu.py --ignore-multimedia      # default: ignore multimedia paths/names
+python hledani_odkazu.py --no-ignore-multimedia   # include multimedia paths/names
+python hledani_odkazu.py --snippet                # default: print snippets and match count
+python hledani_odkazu.py --no-snippet             # hide snippets
 ```
 
 The search is a literal substring search against the HTML source, including
