@@ -8,7 +8,7 @@ import requests
 
 # --- NASTAVENÍ ---
 START_URL = "https://adnovum.cz"
-HLEDANY_TEXT = "ek-mediace.cz"
+HLEDANY_TEXT = "ek-mediace.cz ~ rodina"
 IGNOROVAT_MULTIMEDIA = True
 ZOBRAZIT_UKAZKU = True
 DELKA_KONTEXTU = 80
@@ -25,6 +25,7 @@ MULTIMEDIA_PRIPONY = (
     "weba", "mid", "midi",
 )
 _PRIPONY_RE = "(?:" + "|".join(MULTIMEDIA_PRIPONY) + ")"
+_MULTIMEDIA_KONCOVKY = tuple(f".{pripona}" for pripona in MULTIMEDIA_PRIPONY)
 _ATRIBUT_MEDIA_RE = re.compile(
     rf'(?i)(\b(?:src|href|poster|data-src|data-lazy-src|data-original|data-bg|data-background|data-background-image|background)\s*=\s*)'
     rf'(?:"[^"?#]*\.{_PRIPONY_RE}(?=[?#"])|\'[^\'?#]*\.{_PRIPONY_RE}(?=[?#\']))'
@@ -105,6 +106,11 @@ def obsahuje_hledany_text(html_kod, hledany_text, ignorovat_multimedia=True):
         max_ukazek=0,
     )
     return pocet > 0
+
+
+def je_multimedialni_url(url):
+    """Vrátí True, pokud cesta v URL končí příponou multimediálního souboru."""
+    return urlparse(url).path.lower().endswith(_MULTIMEDIA_KONCOVKY)
 
 
 def _formatuj_nalez_radky(aktualni_url, pocet_nalezu, ukazky, zobrazit_ukazku):
@@ -192,7 +198,7 @@ def najdi_odkazy(
         while fronta:
             aktualni_url = fronta.popleft()
 
-            if aktualni_url in navstivene:
+            if aktualni_url in navstivene or je_multimedialni_url(aktualni_url):
                 continue
 
             navstivene.add(aktualni_url)
@@ -239,6 +245,7 @@ def najdi_odkazy(
                     if (
                         parsovane.netloc == zakladni_domena
                         and parsovane.scheme in ("http", "https")
+                        and not je_multimedialni_url(plne_url)
                         and plne_url not in navstivene
                     ):
                         fronta.append(plne_url)
