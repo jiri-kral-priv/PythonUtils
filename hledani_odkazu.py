@@ -147,6 +147,17 @@ def _formatuj_souhrn_radky(hledany_text, pocet_navstivenych, nalezeno):
     return radky
 
 
+def _formatuj_nenalezeno_radky(nenalezeno):
+    """Sestaví seznam testovaných stránek bez nálezu pro výstupní soubor."""
+    radky = ["", f"Testované stránky bez nálezu ({len(nenalezeno)}):"]
+    if nenalezeno:
+        for url in nenalezeno:
+            radky.append(f" - {url}")
+    else:
+        radky.append(" (žádné)")
+    return radky
+
+
 def najdi_odkazy(
     start_url,
     hledany_text,
@@ -160,6 +171,7 @@ def najdi_odkazy(
     navstivene = set()
     fronta = deque([start_url])
     nalezeno = []
+    nenalezeno = []
 
     headers = {
         "User-Agent": (
@@ -230,6 +242,8 @@ def najdi_odkazy(
                         soubor.write("\n".join(radky_nalezu) + "\n\n")
                         soubor.flush()
                     nalezeno.append((aktualni_url, pocet_nalezu))
+                else:
+                    nenalezeno.append(aktualni_url)
 
                 # 2. Extrakce dalších interních odkazů k projití
                 soup = BeautifulSoup(html_kod, "html.parser")
@@ -258,7 +272,8 @@ def najdi_odkazy(
         for radek in souhrn:
             print(radek)
         if soubor is not None:
-            soubor.write("\n".join(souhrn) + "\n")
+            radky_souboru = souhrn + _formatuj_nenalezeno_radky(nenalezeno)
+            soubor.write("\n".join(radky_souboru) + "\n")
             print(f"Výsledky uloženy do souboru: {vystupni_soubor}")
 
 

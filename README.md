@@ -8,8 +8,9 @@ contains a specified text.
 `hledani_odkazu.py` starts at a configured URL, follows links on the same host,
 and searches each fetched HTML page for a case-insensitive match. It ignores
 non-HTML responses, prints crawl progress and matching page URLs to the console,
-and writes the results (starting with the URL and search text) to a UTF-8 file
-named `nalezeno.txt`.
+and writes the results (starting with the URL and search text, followed by
+findings and a list of tested pages with no match after `HOTOVO`) to a UTF-8
+file named `nalezeno.txt`.
 
 The crawl continues through all discovered same-host links; there is no page
 limit or crawl delay. Use it only on websites you are authorized to crawl.
